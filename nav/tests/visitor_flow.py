@@ -251,9 +251,7 @@ class VisitorFlow(unittest.TestCase):
         self.page.locator("#skipIntro").click()
         expect(self.page.locator("#passwordInput")).to_be_focused()
         self.page.reload()
-        expect(self.page.locator("#opening")).to_be_hidden()
-        self.page.evaluate("sessionStorage.clear()")
-        self.page.goto(self.url)
+        expect(self.page.locator("#opening")).to_be_visible()
         self.page.locator("#introVideo").dispatch_event("error")
         expect(self.page.locator("#passwordInput")).to_be_focused()
 

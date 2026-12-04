@@ -1,4 +1,4 @@
-// Play one original clip per tab, then release its decoder and network connection.
+// Play one original clip on entry, then release its decoder and network connection.
 export function startOpening(showGate) {
   const entry = document.querySelector("#entryScreen");
   const opening = document.querySelector("#opening");
@@ -20,7 +20,6 @@ export function startOpening(showGate) {
       video.removeAttribute("src");
       video.load();
     }
-    try { sessionStorage.setItem("nav.introSeen", "1"); } catch { /* Storage is optional. */ }
     showGate();
   }
   function motionChanged(event) {
@@ -31,9 +30,7 @@ export function startOpening(showGate) {
     timer = setTimeout(finish, 6000);
   }
 
-  let alreadySeen = false;
-  try { alreadySeen = sessionStorage.getItem("nav.introSeen") === "1"; } catch { /* Private browsing. */ }
-  if (alreadySeen || motion.matches || navigator.connection?.saveData) {
+  if (motion.matches || navigator.connection?.saveData) {
     finish();
     return;
   }

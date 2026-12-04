@@ -1,5 +1,5 @@
 import { createCatalog } from "./catalog.js?v=20261204-2";
-import { startOpening } from "./opening.js?v=20261204-3";
+import { startOpening } from "./opening.js?v=20261204-4";
 
 const apiBase = "https://nav-sites-sync.sujimmy666666.workers.dev";
 const byId = (id) => document.getElementById(id);
