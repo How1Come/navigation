@@ -44,6 +44,7 @@ export function startOpening(showGate) {
   video.addEventListener("error", finish, { once: true });
   // Even if playback starts, a stalled stream must still lead to the password.
   video.addEventListener("timeupdate", () => { if (!finished) allowPlaybackTime(); });
+  video.addEventListener("playing", () => opening.classList.add("is-playing"), { once: true });
   allowPlaybackTime();
   video.src = `bg_video/${clip}-intro.mp4`;
   video.play().catch(finish);
