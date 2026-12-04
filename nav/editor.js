@@ -1,4 +1,4 @@
-import {coverUrl, iconPattern, MAX_BODY_BYTES, siteUrl} from "./catalog.js";
+import {coverUrl, iconPattern, MAX_BODY_BYTES, siteUrl} from "./catalog.js?v=20261204-2";
 
 const byId = (id) => document.getElementById(id);
 const imageType = /^image\/(?:png|jpeg|jpg|webp|gif|avif|bmp|x-icon)$/i;

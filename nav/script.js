@@ -1,5 +1,5 @@
-import { createCatalog } from "./catalog.js";
-import { startOpening } from "./opening.js";
+import { createCatalog } from "./catalog.js?v=20261204-2";
+import { startOpening } from "./opening.js?v=20261204-2";
 
 const apiBase = "https://nav-sites-sync.sujimmy666666.workers.dev";
 const byId = (id) => document.getElementById(id);
@@ -198,7 +198,7 @@ byId("loginForm").addEventListener("submit", async (event) => {
   const attempt = ++loginAttempt;
   try {
     const token = await authenticate("/auth", { username: byId("username").value.trim(), password: byId("password").value });
-    const [data, { createEditor }] = await Promise.all([readCatalog(token), import("./editor.js")]);
+    const [data, { createEditor }] = await Promise.all([readCatalog(token), import("./editor.js?v=20261204-2")]);
     if (!login.open || loginAttempt !== attempt) return;
     editor ??= createEditor({
       catalog,
