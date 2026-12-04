@@ -1,9 +1,16 @@
 name = "nav-sites-sync"
 main = "src/index.js"
-compatibility_date = "2024-01-01"
+compatibility_date = "2025-04-01"
 
-# Create with: npx wrangler kv namespace create SITES
-# Then paste the returned id below.
+# Existing namespace is the read-only source for the one-time catalog migration.
 [[kv_namespaces]]
 binding = "SITES"
 id = "64b140268ed54488b1f6b06c76f430c5"
+
+[[durable_objects.bindings]]
+name = "CATALOG"
+class_name = "Catalog"
+
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["Catalog"]
