@@ -1,7 +1,7 @@
 import { createCatalog } from "./catalog.js?v=20261204-2";
 import { startOpening } from "./opening.js?v=20261204-4";
 
-const apiBase = "https://nav-sites-sync.sujimmy666666.workers.dev";
+const apiBase = new URL("./api", import.meta.url).href;
 const byId = (id) => document.getElementById(id);
 const entry = byId("entryScreen");
 const gate = byId("passwordGate");

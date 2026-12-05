@@ -1,6 +1,11 @@
 name = "nav-sites-sync"
 main = "src/index.js"
 compatibility_date = "2025-04-01"
+workers_dev = true
+
+[[routes]]
+pattern = "howcome.dpdns.org/nav/api/*"
+zone_name = "howcome.dpdns.org"
 
 # Existing namespace is the read-only source for the one-time catalog migration.
 [[kv_namespaces]]

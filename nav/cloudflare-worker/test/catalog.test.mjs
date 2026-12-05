@@ -63,6 +63,19 @@ test("catalog requires a server session and rejects missing configured credentia
   assert.equal(result.data.token, undefined);
 });
 
+test("same-origin navigation API reaches the existing catalog and sessions", async () => {
+  const { call } = service([site]);
+  const prefix = "/nav/api";
+  assert.equal((await call(prefix + "/sites")).status, 401);
+  const result = await call(prefix + "/visit", { body: visitor });
+  assert.equal(result.status, 200);
+  const { token } = result.data;
+  const catalog = await call(prefix + "/sites", { token });
+  assert.equal(catalog.status, 200);
+  assert.deepEqual(catalog.data.sites.map(item => item.id), [site.id]);
+  assert.equal((await call("/sites", { token })).status, 200);
+});
+
 test("legacy IDs and categories survive, and only admins receive restricted records and special covers", async () => {
   const { call, login } = service([site, hidden,
     { ...site, id: "123", category: "同人", imageUrl: upload, specialImageUrl: "/nav/simages/custom.png" },
