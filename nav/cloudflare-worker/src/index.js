@@ -118,7 +118,7 @@ export class Catalog {
   }
 
   async handle(request) {
-    const path = new URL(request.url).pathname.replace(/\/$/, "");
+    const path = new URL(request.url).pathname.replace(/^\/nav\/api(?=\/|$)/, "").replace(/\/$/, "");
     const { method } = request;
     if (method === "POST" && path === "/visit") return this.login(request, "visitor");
     if (method === "POST" && path === "/auth") return this.login(request, "admin");

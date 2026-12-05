@@ -51,9 +51,9 @@ class VisitorFlow(unittest.TestCase):
 
     def route(self, route):
         req = route.request
-        if req.url.startswith(self.url):
-            return route.continue_()
-        if ".workers.dev/" not in req.url:
+        if not req.url.startswith(self.url + "api/"):
+            if req.url.startswith(self.url):
+                return route.continue_()
             return route.abort()
         path = req.url.rsplit("/", 1)[-1]
         status, data = 200, {}

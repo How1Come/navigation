@@ -15,7 +15,7 @@ Run Wrangler from `nav/cloudflare-worker` in the Cloudflare account that owns th
    npx wrangler secret put VISITOR_PASSWORD
    ```
 
-3. Deploy the Worker with its Durable Object migration, then publish the corresponding navigation page with its API base URL pointing to this Worker.
+3. Deploy the Worker with its Durable Object migration, then publish the corresponding navigation page. The route in `wrangler.toml` serves the Worker at `/nav/api/*` on the webpage’s hostname. For a separate installation, update the route pattern and zone to match that site.
 
    ```sh
    npx wrangler deploy
