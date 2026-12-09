@@ -9,8 +9,8 @@
       crossorigin="anonymous"
     ></script>
     <title>平平无奇的导航页</title>
-    <link rel="stylesheet" href="style.css?v=20261204-3" />
-    <link rel="stylesheet" href="editor.css?v=20261204-2" />
+    <link rel="stylesheet" href="style.css?v=20261209-2" />
+    <link rel="stylesheet" href="editor.css?v=20261209-2" />
   </head>
   <body>
     <div id="entryScreen" class="entry-screen">
@@ -24,7 +24,7 @@
       <main id="passwordGate" class="password-gate" hidden>
         <form id="passwordForm" class="entry-card">
           <div class="entry-compass compass" aria-hidden="true"></div>
-          <h1>平平无奇的导航页</h1>
+          <h1>平平无奇的<span>导航页</span></h1>
           <label for="passwordInput">访问通行码</label>
           <input id="passwordInput" class="gate-input" type="password" required
                  autocomplete="current-password" aria-describedby="gateError" />
@@ -57,7 +57,7 @@
           <div class="directory-toolbar">
             <div><h2 id="catalogTitle" tabindex="-1">全部网站</h2><span id="resultCount" role="status"></span></div>
             <label class="search-field"><span class="sr-only">搜索网站名称或描述</span>
-              <input type="search" id="siteSearch" placeholder="找网站…" />
+              <input type="search" id="siteSearch" placeholder="搜索网站…" />
               <kbd aria-hidden="true">/</kbd>
             </label>
           </div>
@@ -103,7 +103,6 @@
         <div class="modal-card__body admin-panel__body">
           <div class="admin-controls">
             <div class="admin-controls__item">
-              <span class="admin-controls__label">显示受限网站</span>
               <button id="toggleWarnBtn" class="btn btn--secondary btn--sm" type="button">显示受限网站</button>
             </div>
             <label class="admin-controls__item admin-controls__toggle">
@@ -305,6 +304,6 @@
       </div>
     </dialog>
 
-    <script type="module" src="script.js?v=20261209-1"></script>
+    <script type="module" src="script.js?v=20261209-2"></script>
   </body>
 </html>
