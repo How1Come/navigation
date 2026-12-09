@@ -1,3 +1,4 @@
+import { findCovers } from "./cover.js";
 import { ApiError, MAX_CATALOG_BYTES, migrateCatalog, validateCatalog } from "./catalog.js";
 
 const CORS = {
@@ -122,7 +123,7 @@ export class Catalog {
     const { method } = request;
     if (method === "POST" && path === "/visit") return this.login(request, "visitor");
     if (method === "POST" && path === "/auth") return this.login(request, "admin");
-    if (!((path === "/sites" && ["GET", "POST"].includes(method)) || (path === "/logout" && method === "POST"))) {
+    if (!((path === "/sites" && ["GET", "POST"].includes(method)) || (["/logout", "/cover"].includes(path) && method === "POST"))) {
       throw new ApiError(404, "Route not found");
     }
     const token = /^Bearer (\S+)$/i.exec(request.headers.get("Authorization") || "")?.[1];
@@ -133,6 +134,11 @@ export class Catalog {
       return json({ ok: true });
     }
     if (method === "POST" && role !== "admin") throw new ApiError(403, "Administrator access required");
+    if (path === "/cover") {
+      const body = await readJson(request, 16 * 1024);
+      try { return json({images: await findCovers(body?.url)}); }
+      catch { return json({error: "Could not read website metadata"}, 502); }
+    }
     await this.initialize();
     if (method === "GET") {
       this.role(token);

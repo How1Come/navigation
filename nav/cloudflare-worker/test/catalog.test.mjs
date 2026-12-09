@@ -196,3 +196,11 @@ test("tokens expire after 24 hours even if their holder keeps reading", async t 
   t.mock.timers.tick(60 * 60 * 1000);
   assert.equal((await app.call("/sites", { token })).status, 401);
 });
+
+test("cover discovery requires an admin and skips nonpublic page URLs", async () => {
+  const { call, login } = service();
+  const body = { url: "http://localhost/bookmark" };
+  assert.equal((await call("/nav/api/cover", {body})).status, 401);
+  assert.equal((await call("/nav/api/cover", {body, token: await login("visitor")})).status, 403);
+  assert.deepEqual((await call("/nav/api/cover", {body, token: await login()})).data, {images: []});
+});
