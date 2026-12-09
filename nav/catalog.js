@@ -72,8 +72,17 @@ function card(site, category, special) {
     cover.append(img);
   }
   const content = element("div", "box-content");
-  content.append(element("span", "card-category", category), element("h2", "", site.name));
+  cover.append(element("span", "card-category", category));
+  content.append(element("h2", "", site.name));
   if (site.description) content.append(element("p", "", site.description));
+  if (url) {
+    const host = element("span", "card-host", new URL(url).hostname);
+    const arrow = element("span", "card-arrow", "↗");
+    arrow.setAttribute("aria-hidden", "true");
+    const footer = element("div", "card-footer");
+    footer.append(host, arrow);
+    content.append(footer);
+  }
   link.append(cover, content);
   article.append(link);
   return article;

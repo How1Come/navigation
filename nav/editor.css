@@ -2,7 +2,6 @@
 .editor-feedback:not(:has(p:not(:empty), button:not([hidden]))) { display: none; }
 .editor-feedback { margin-block: .65rem; }
 .editor-feedback p { margin: .4rem 0; }
-.editor-feedback.error p { color: var(--editor-error, #a82e2b); }
 .category-form {
   display: grid;
   gap: .45rem;
@@ -25,3 +24,20 @@
 }
 #editConflicts button, .create-recovery button { margin: .35rem .4rem .35rem 0; }
 #bgVideo { position: fixed; inset: 0; width: 100%; height: 100%; object-fit: cover; pointer-events: none; z-index: -1; }
+
+#coverStatus { display: block; margin: .55rem 0; font-size: .85rem; color: var(--text-muted); }
+.category-form input { background: var(--bg); color: var(--text); border: 1px solid var(--border); border-radius: var(--radius-sm); }
+.editor-feedback.error p { color: #ffb8be; }
+
+.form-group:has(> input[type="checkbox"]) {
+  display: flex; align-items: center; gap: .55rem;
+}
+.form-group:has(> input[type="checkbox"]) label { margin: 0; }
+.form-group input[type="checkbox"] { width: 1.1rem; height: 1.1rem; accent-color: var(--accent); }
+@media (min-width: 680px) {
+  #addSiteForm, #editSiteForm { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 1.1rem; }
+  :is(#addSiteForm, #editSiteForm) > .form-group { min-width: 0; margin: 0; }
+  :is(#addSiteForm, #editSiteForm) > button[type="submit"] { justify-self: end; }
+  .create-recovery { grid-column: 1 / -1; }
+  .create-recovery:empty { display: none; }
+}
