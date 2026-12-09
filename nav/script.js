@@ -198,11 +198,12 @@ byId("loginForm").addEventListener("submit", async (event) => {
   const attempt = ++loginAttempt;
   try {
     const token = await authenticate("/auth", { username: byId("username").value.trim(), password: byId("password").value });
-    const [data, { createEditor }] = await Promise.all([readCatalog(token), import("./editor.js?v=20261204-2")]);
+    const [data, { createEditor }] = await Promise.all([readCatalog(token), import("./editor.js?v=20261209-1")]);
     if (!login.open || loginAttempt !== attempt) return;
     editor ??= createEditor({
       catalog,
       save: (body) => withAdmin((token) => request("/sites", { method: "POST", token, body })),
+      findCover: (url) => withAdmin((token) => request("/cover", { method: "POST", token, body: {url} })),
       reload: () => withAdmin(readCatalog),
     });
     adminToken = token;

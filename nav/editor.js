@@ -87,7 +87,7 @@ function siteFields(edit) {
   };
 }
 
-export function createEditor({catalog, save, reload}) {
+export function createEditor({catalog, save, reload, findCover}) {
   const modal = byId("adminModal");
   const tabs = modal.querySelector(".tabs");
   const add = siteFields(false);
@@ -172,7 +172,85 @@ export function createEditor({catalog, save, reload}) {
     showImage(previews.get(field), field.value, "封面预览");
   }
 
+  const coverStatus = byId("coverStatus");
+  const coverHint = coverStatus.textContent;
+  let coverVersion = 0;
+  let checkedUrl = "";
+  let foundCover = "";
+  let pendingCover;
+
+  function cancelLookup() {
+    coverVersion++;
+    pendingCover = undefined;
+    foundCover = "";
+    coverStatus.textContent = coverHint;
+  }
+
+  function canDisplay(src, timeout) {
+    const img = new Image();
+    img.referrerPolicy = "no-referrer";
+    return new Promise(resolve => {
+      function finish(ok) {
+        clearTimeout(timer);
+        img.onload = img.onerror = null;
+        img.removeAttribute("src");
+        resolve(ok);
+      }
+      const timer = setTimeout(() => finish(false), timeout);
+      img.onload = () => finish(img.naturalWidth > 1 && img.naturalHeight > 1);
+      img.onerror = () => finish(false);
+      img.src = src;
+    });
+  }
+
+  function lookupCover(retry = false) {
+    const url = siteUrl(add.url.value.trim());
+    if (!url || !catalog.isAdmin || busy || readers.has(add.imageUrl)) return;
+    if (!retry && (add.imageUrl.value || checkedUrl === url)) return pendingCover;
+    const version = ++coverVersion;
+    const original = add.imageUrl.value;
+    checkedUrl = url;
+    coverStatus.textContent = "正在查找网页公布的封面…";
+    const current = () => version === coverVersion && original === add.imageUrl.value &&
+      url === siteUrl(add.url.value.trim()) && catalog.isAdmin && !readers.has(add.imageUrl);
+    pendingCover = (async () => {
+      try {
+        const {images = []} = await findCover(url);
+        const deadline = Date.now() + 6000;
+        for (const src of images) {
+          if (!current() || Date.now() >= deadline) break;
+          if (siteUrl(src) && await canDisplay(src, Math.min(3000, deadline - Date.now())) && current()) {
+            setCover(add.imageUrl, src);
+            foundCover = src;
+            coverStatus.textContent = "已找到网站封面，可预览或更换。";
+            return;
+          }
+        }
+        if (current()) coverStatus.textContent = "没有找到可显示的网页封面。可上传图片或直接保存。";
+      } catch {
+        if (current()) coverStatus.textContent = "暂时无法读取网页封面，可重试或直接保存。";
+      } finally {
+        if (version === coverVersion) pendingCover = undefined;
+      }
+    })();
+    return pendingCover;
+  }
+
+  add.url.addEventListener("input", event => {
+    if (foundCover && add.imageUrl.value === foundCover) setCover(add.imageUrl, "");
+    cancelLookup();
+    checkedUrl = "";
+    if (event.inputType === "insertFromPaste") lookupCover();
+  });
+  add.url.addEventListener("change", () => lookupCover());
+  add.imageUrl.addEventListener("input", cancelLookup);
+  byId("findSiteCover").addEventListener("click", () => {
+    if (siteUrl(add.url.value.trim())) lookupCover(true);
+    else coverStatus.textContent = "请先填写有效的网站链接。";
+  });
+
   function resetForm(fields) {
+    if (fields === add) { cancelLookup(); checkedUrl = ""; }
     fields.form.reset();
     fields.name.setCustomValidity("");
     fields.url.setCustomValidity("");
@@ -418,6 +496,7 @@ export function createEditor({catalog, save, reload}) {
         message("请选择有效的 PNG、JPEG、GIF、WebP、AVIF、BMP 或 ICO 图片。编码后的图片需小于 25 MiB。", true);
         return;
       }
+      if (field === add.imageUrl) cancelLookup();
       const reader = new FileReader();
       readers.set(field, reader);
       reader.addEventListener("load", () => {
@@ -455,7 +534,7 @@ export function createEditor({catalog, save, reload}) {
     fields.description.maxLength = 8000;
     fields.url.addEventListener("input", () => fields.url.setCustomValidity(""));
     fields.name.addEventListener("input", () => fields.name.setCustomValidity(""));
-    fields.form.addEventListener("submit", event => {
+    fields.form.addEventListener("submit", async event => {
       event.preventDefault();
       if (!allowWrite()) return;
       const editing = fields === edit;
@@ -482,6 +561,14 @@ export function createEditor({catalog, save, reload}) {
         field.setCustomValidity(!value || coverUrl(value) ? "" : "请输入有效的图片地址或上传图片。");
       }
       if (!fields.form.reportValidity()) return;
+      if (!editing) {
+        const lookup = lookupCover();
+        if (lookup) {
+          const version = coverVersion;
+          await lookup;
+          if (version !== coverVersion || !allowWrite() || !fields.form.reportValidity()) return;
+        }
+      }
       const values = formRecord(fields);
       let sites;
       if (editing) {

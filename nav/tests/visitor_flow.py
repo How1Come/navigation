@@ -155,6 +155,23 @@ class VisitorFlow(unittest.TestCase):
         page.locator("#password").press("Enter")
         expect(page.locator("#adminModal")).to_be_visible()
 
+    def test_add_uses_loadable_cover_from_linked_page(self):
+        self.open_editor(self.page)
+        cover = "https://images.example.org/page-cover.svg"
+        self.page.route("**/api/cover", lambda r: r.fulfill(json={
+            "images": ["https://images.example.org/missing.jpg", cover]
+        }))
+        self.page.route(cover, lambda r: r.fulfill(content_type="image/svg+xml", body=
+            '<svg xmlns="http://www.w3.org/2000/svg" width="240" height="120"></svg>'))
+        self.page.locator("#siteUrl").fill("https://example.org/story")
+        self.page.locator("#siteName").fill("Story")
+        self.page.locator("#siteDescription").fill("Story preview")
+        expect(self.page.locator("#siteImage")).to_have_value(cover)
+        expect(self.page.locator("#siteSpecialImage")).to_be_empty()
+        self.page.locator("#addLinkBtn").click()
+        expect(self.page.locator("#editorStatus")).to_have_text("网站已添加。")
+        self.assertEqual(self.writes[-1]["sites"][-1]["imageUrl"], cover)
+
     def test_two_editors_merge_changes_and_resolve_shared_field(self):
         second = self.context.new_page()
         second.route("**/*", self.route)
