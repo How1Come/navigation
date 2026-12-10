@@ -155,6 +155,31 @@ class VisitorFlow(unittest.TestCase):
         page.locator("#password").press("Enter")
         expect(page.locator("#adminModal")).to_be_visible()
 
+    def test_hidden_content_glass_and_video_lifecycle(self):
+        self.page.route("**/bg_video/*.mp4", lambda route: route.fulfill(status=204))
+        self.open_editor(self.page)
+        body = self.page.locator("body")
+        video = self.page.locator("#bgVideo")
+        self.page.locator("#toggleWarnBtn").click()
+        self.assertTrue(body.evaluate("e => e.classList.contains('special-visuals')"))
+        expect(video).to_have_count(0)  # reduced motion uses the theme poster
+        self.page.emulate_media(reduced_motion="no-preference")
+        expect(video).to_have_count(1)
+        theme = self.page.locator("html").get_attribute("data-theme")
+        expect(video).to_have_attribute("src", f"bg_video/{theme}.mp4")
+        self.assertEqual(self.page.locator(".directory-toolbar").evaluate(
+            "e => getComputedStyle(e, '::before').content"), "none")
+        self.page.locator(".admin-controls__toggle").click()
+        self.page.locator("#toggleWarnBtn").click()
+        expect(video).to_have_count(1)
+        self.page.locator(".admin-controls__toggle").click()
+        expect(video).to_have_count(0)
+        self.assertFalse(body.evaluate("e => e.classList.contains('special-visuals')"))
+        self.page.locator("#toggleWarnBtn").click()
+        self.page.locator("#exitAdminBtn").click()
+        expect(video).to_have_count(0)
+        self.assertFalse(body.evaluate("e => e.classList.contains('special-visuals')"))
+
     def test_theme_follows_opening_until_user_selects_a_theme(self):
         self.page.add_init_script("Math.random = () => 0.1")
         self.page.goto(self.url)
