@@ -9,7 +9,7 @@
       crossorigin="anonymous"
     ></script>
     <title>平平无奇的导航页</title>
-    <link rel="stylesheet" href="style.css?v=20261210-2" />
+    <link rel="stylesheet" href="style.css?v=20261210-3" />
     <link rel="stylesheet" href="editor.css?v=20261210-2" />
   </head>
   <body>
@@ -17,7 +17,7 @@
       <section id="opening" class="opening" aria-label="开场影片">
         <video id="introVideo" muted playsinline preload="none" aria-hidden="true"></video>
         <div class="opening-bar">
-          <span class="opening-title">平平无奇的导航页</span>
+          <span class="opening-title" id="openingStatus">正在载入片头…</span>
           <button id="skipIntro" type="button">跳过片头 <span aria-hidden="true">→</span></button>
         </div>
       </section>
@@ -305,6 +305,6 @@
       </div>
     </dialog>
 
-    <script type="module" src="script.js?v=20261210-2"></script>
+    <script type="module" src="script.js?v=20261210-3"></script>
   </body>
 </html>

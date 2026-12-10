@@ -88,7 +88,7 @@ button { cursor: pointer; }
   min-height: 100svh;
   background: #121223 var(--entry-poster, none) center / cover no-repeat;
 }
-.opening { position: fixed; inset: 0; z-index: 2; color: white; background: #121223 var(--intro-poster) center / cover no-repeat; }
+.opening { position: fixed; inset: 0; z-index: 2; color: white; background: #090810; }
 .opening video { width: 100%; height: 100%; display: block; object-fit: cover; }
 @media (prefers-reduced-motion: no-preference) {
   .opening::before, .opening::after {

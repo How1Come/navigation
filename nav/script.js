@@ -1,5 +1,5 @@
 import { createCatalog } from "./catalog.js?v=20261210-2";
-import { startOpening } from "./opening.js?v=20261210-1";
+import { startOpening } from "./opening.js?v=20261210-3";
 
 const apiBase = new URL("./api", import.meta.url).href;
 const byId = (id) => document.getElementById(id);
@@ -220,7 +220,6 @@ byId("loginForm").addEventListener("submit", async (event) => {
 });
 login.addEventListener("close", () => { ++loginAttempt; });
 
-const openingClip = Math.random() < 0.5 ? "hutao" : "raiden";
 const themes = {hutao: "胡桃 · 烛火", raiden: "雷电 · 鸣紫"};
 function applyTheme(theme) {
   document.documentElement.dataset.theme = theme;
@@ -232,7 +231,8 @@ function applyTheme(theme) {
 }
 let savedTheme;
 try { savedTheme = localStorage.getItem("nav-theme"); } catch {}
-applyTheme(Object.hasOwn(themes, savedTheme) ? savedTheme : openingClip);
+const openingClip = Object.hasOwn(themes, savedTheme) ? savedTheme : (Math.random() < 0.5 ? "hutao" : "raiden");
+applyTheme(openingClip);
 for (const button of document.querySelectorAll("[data-theme-switch]")) {
   button.addEventListener("click", () => {
     const next = document.documentElement.dataset.theme === "hutao" ? "raiden" : "hutao";

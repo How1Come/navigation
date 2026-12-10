@@ -89,16 +89,32 @@ class VisitorFlow(unittest.TestCase):
         self.page.locator("#passwordInput").press("Enter")
         expect(self.page.locator("#sitesContainer h2")).to_have_text("Sample")
 
-    def test_opening_precedes_gate(self):
+    def test_full_opening_matches_saved_theme_and_waits_for_download(self):
         self.page.emulate_media(reduced_motion="no-preference")
-        self.page.add_init_script("HTMLMediaElement.prototype.play = async function () {};")
-        self.page.goto(self.url)
-        expect(self.page.locator("#opening")).to_be_visible()
+        self.page.add_init_script("""
+            localStorage.setItem('nav-theme', 'hutao');
+            Math.random = () => 0.9;
+        """)
+        pending = []
+        self.page.route("**/bg_video/*.mp4*", lambda route: pending.append(route))
+        with self.page.expect_request("**/bg_video/hutao.mp4?v=2"):
+            self.page.goto(self.url, wait_until="domcontentloaded")
+        expect(self.page.locator("#openingStatus")).to_contain_text("正在载入片头")
         expect(self.page.locator("#passwordInput")).to_be_hidden()
-        self.assertRegex(self.page.locator("#introVideo").get_attribute("src"), r"bg_video/(raiden|hutao)-intro\.mp4")
-        self.page.locator("#introVideo").dispatch_event("ended")
+        video = self.page.locator("#introVideo")
+        self.assertIsNone(video.get_attribute("src"))
+        self.assertEqual(len(pending), 1)
+        pending[0].continue_()
+        self.page.wait_for_function("document.querySelector('#introVideo').currentTime > 0", timeout=20000)
+        self.assertEqual(video.evaluate("v => v.videoWidth"), 1920)
+        self.assertEqual(video.evaluate("async v => (await (await fetch(v.src)).blob()).size"),
+                         (ROOT / "nav/bg_video/hutao.mp4").stat().st_size)
+        expect(self.page.locator("#opening")).to_have_class("opening is-playing")
+        expect(self.page.locator("#passwordInput")).to_be_hidden()
+        video.evaluate("v => v.currentTime = v.duration - 0.2")
         expect(self.page.locator("#passwordInput")).to_be_focused()
-        self.assertIsNone(self.page.locator("#introVideo").get_attribute("src"))
+        expect(self.page.locator("html")).to_have_attribute("data-theme", "hutao")
+        self.assertIsNone(video.get_attribute("src"))
 
     def test_reduced_motion_mobile_menu_and_admin(self):
         self.unlock()
