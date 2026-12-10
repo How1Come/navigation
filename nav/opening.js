@@ -1,11 +1,9 @@
 // Play one original clip on entry, then release its decoder and network connection.
-export function startOpening(showGate) {
-  const entry = document.querySelector("#entryScreen");
+export function startOpening(showGate, clip) {
   const opening = document.querySelector("#opening");
   const video = document.querySelector("#introVideo");
   const motion = matchMedia("(prefers-reduced-motion: reduce)");
-  const clip = Math.random() < 0.5 ? "hutao" : "raiden";
-  entry.style.setProperty("--entry-poster", `url("bg_video/${clip}.webp")`);
+  opening.style.setProperty("--intro-poster", `url("bg_video/${clip}.webp")`);
 
   let timer;
   let finished = false;

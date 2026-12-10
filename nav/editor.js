@@ -1,4 +1,5 @@
-import {coverUrl, iconPattern, MAX_BODY_BYTES, siteUrl} from "./catalog.js?v=20261209-2";
+import { setupIconPicker } from "./icon-picker.js?v=20261210-1";
+import {coverUrl, MAX_BODY_BYTES, siteUrl} from "./catalog.js?v=20261210-1";
 
 const byId = (id) => document.getElementById(id);
 const imageType = /^image\/(?:png|jpeg|jpg|webp|gif|avif|bmp|x-icon)$/i;
@@ -43,20 +44,25 @@ function categoryForm() {
     <h4>添加新分类</h4>
     <label for="newCategoryName">分类名称</label>
     <input id="newCategoryName" required maxlength="200">
-    <label for="newCategoryIcon">分类图标</label>
-    <input id="newCategoryIcon" value="fas fa-folder" maxlength="100" list="categoryIcons" aria-describedby="iconHelp">
-    <datalist id="categoryIcons"></datalist>
-    <small id="iconHelp">输入 Font Awesome 类名，或选择建议图标。</small>
+    <input id="newCategoryIcon" type="hidden" value="fas fa-folder">
+    <details class="icon-picker">
+      <summary>分类图标 <i class="fas fa-folder" aria-hidden="true"></i> <span>Folder</span></summary>
+      <label>搜索图标<input type="search" class="icon-query" placeholder="音乐、music、GitHub…"></label>
+      <label>图标主题<select class="icon-topic"><option value="">全部主题</option></select></label>
+      <label>图标样式<select class="icon-style"><option value="">全部</option><option value="fas">实心</option><option value="far">线框</option><option value="fab">品牌</option></select></label>
+      <div class="icon-grid" role="group" aria-label="选择分类图标"></div>
+      <div class="icon-pages">
+        <button type="button" class="btn secondary-btn icon-prev">上一页</button>
+        <small class="icon-count" role="status"></small>
+        <button type="button" class="btn secondary-btn icon-next">下一页</button>
+      </div>
+      <a class="icon-library" href="https://fontawesome.com/v6/search?o=r&amp;m=free" target="_blank" rel="noopener noreferrer">Font Awesome Free 6.4 ↗</a>
+    </details>
     <div class="category-form__actions">
       <button type="submit" class="btn primary-btn" id="confirmCategoryBtn">保存分类</button>
       <button type="button" class="btn secondary-btn" id="cancelCategoryBtn">取消</button>
     </div>`;
-  const icons = {
-    folder: "文件夹", star: "星星", book: "书籍", music: "音乐", film: "电影", code: "代码",
-    "shopping-cart": "购物", "graduation-cap": "教育", "chart-line": "数据", camera: "摄影",
-    utensils: "美食", plane: "旅行", briefcase: "工作",
-  };
-  form.querySelector("datalist").append(...Object.entries(icons).map(([icon, label]) => new Option(label, "fas fa-" + icon)));
+  setupIconPicker(form);
   return form;
 }
 
@@ -597,7 +603,6 @@ export function createEditor({catalog, save, reload, findCover}) {
   });
 
   const labelInput = byId("newCategoryName");
-  const iconInput = byId("newCategoryIcon");
   for (const [id, target] of [["addCategoryBtn", add], ["editAddCategoryBtn", edit]]) {
     byId(id).addEventListener("click", () => {
       categoryTarget = target;
@@ -609,7 +614,7 @@ export function createEditor({catalog, save, reload, findCover}) {
     newCategory.hidden = true;
     categoryTarget.category.focus();
   });
-  for (const field of [labelInput, iconInput]) field.addEventListener("input", () => field.setCustomValidity(""));
+  labelInput.addEventListener("input", () => labelInput.setCustomValidity(""));
   newCategory.addEventListener("submit", event => {
     event.preventDefault();
     if (!allowWrite()) return;
@@ -618,7 +623,6 @@ export function createEditor({catalog, save, reload, findCover}) {
     const {label, icon} = createDrafts.categories.fields();
     const exists = catalog.data.categories.some(item => item.label === label);
     labelInput.setCustomValidity(!label ? "请输入分类名称。" : exists ? "分类已存在。" : "");
-    iconInput.setCustomValidity(iconPattern.test(icon) ? "" : "请输入图标类名，例如 fas fa-star。");
     if (!newCategory.reportValidity()) return;
     createDrafts.categories.id ??= "custom-" + crypto.randomUUID();
     const category = {id: createDrafts.categories.id, label, icon};
@@ -640,7 +644,7 @@ export function createEditor({catalog, save, reload, findCover}) {
     resetForm(add);
     resetForm(edit);
     for (const field of [editSelect, removeSelect, edit.category, add.category]) field.replaceChildren();
-    for (const field of [edit.name, add.name, labelInput, iconInput]) field.setCustomValidity("");
+    for (const field of [edit.name, add.name, labelInput]) field.setCustomValidity("");
     removePreview.replaceChildren();
     newCategory.reset();
     newCategory.hidden = true;

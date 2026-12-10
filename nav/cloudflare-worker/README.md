@@ -33,7 +33,7 @@ All routes return JSON with `Cache-Control: no-store`. Protected requests use th
 | --- | --- | --- |
 | POST /visit | `{ "password": "…" }` | Visitor token in `{ "token": "…" }` |
 | POST /auth | `{ "username": "…", "password": "…" }` | Administrator token in the same format |
-| POST /cover | Admin token | Accepts a page URL in `{ "url": "…" }` and returns its declared preview image URLs in preference order. |
+| POST /cover | Admin token | Accepts a page URL in `{ "url": "…" }` and returns its declared preview images first, followed by images labeled as a logo or masthead. |
 | GET /sites | Either token | `{ "sites": [...], "categories": [...], "revision": 0 }`. Visitors receive unrestricted sites with normal covers. |
 | POST /sites | Administrator token and the edited catalog with its last observed revision | `{ "revision": 1 }` after an atomic save. An outdated revision returns HTTP 409. Reload before reapplying the change. |
 | POST /logout | Either token | `{ "ok": true }`. The token is immediately revoked. |

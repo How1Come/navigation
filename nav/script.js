@@ -1,5 +1,5 @@
-import { createCatalog } from "./catalog.js?v=20261209-2";
-import { startOpening } from "./opening.js?v=20261204-4";
+import { createCatalog } from "./catalog.js?v=20261210-1";
+import { startOpening } from "./opening.js?v=20261210-1";
 
 const apiBase = new URL("./api", import.meta.url).href;
 const byId = (id) => document.getElementById(id);
@@ -128,7 +128,7 @@ function loadDirectoryIcons() {
   const stylesheet = document.createElement("link");
   stylesheet.id = "directoryIcons";
   stylesheet.rel = "stylesheet";
-  stylesheet.href = "https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css";
+  stylesheet.href = "./vendor/fontawesome-6.4.0/css/all.min.css";
   document.head.append(stylesheet);
 }
 
@@ -198,7 +198,7 @@ byId("loginForm").addEventListener("submit", async (event) => {
   const attempt = ++loginAttempt;
   try {
     const token = await authenticate("/auth", { username: byId("username").value.trim(), password: byId("password").value });
-    const [data, { createEditor }] = await Promise.all([readCatalog(token), import("./editor.js?v=20261209-2")]);
+    const [data, { createEditor }] = await Promise.all([readCatalog(token), import("./editor.js?v=20261210-1")]);
     if (!login.open || loginAttempt !== attempt) return;
     editor ??= createEditor({
       catalog,
@@ -220,4 +220,28 @@ byId("loginForm").addEventListener("submit", async (event) => {
 });
 login.addEventListener("close", () => { ++loginAttempt; });
 
-startOpening(() => showGate());
+const openingClip = Math.random() < 0.5 ? "hutao" : "raiden";
+const themes = {hutao: "胡桃 · 烛火", raiden: "雷电 · 鸣紫"};
+function applyTheme(theme) {
+  document.documentElement.dataset.theme = theme;
+  const other = theme === "hutao" ? "raiden" : "hutao";
+  for (const button of document.querySelectorAll("[data-theme-switch]")) {
+    button.textContent = "切换至" + themes[other];
+  }
+  catalog.updateControls();
+}
+let savedTheme;
+try { savedTheme = localStorage.getItem("nav-theme"); } catch {}
+applyTheme(Object.hasOwn(themes, savedTheme) ? savedTheme : openingClip);
+for (const button of document.querySelectorAll("[data-theme-switch]")) {
+  button.addEventListener("click", () => {
+    const next = document.documentElement.dataset.theme === "hutao" ? "raiden" : "hutao";
+    applyTheme(next);
+    if (mobile.matches && menu.getAttribute("aria-expanded") === "true") {
+      setMenu(false);
+      menu.focus();
+    }
+    try { localStorage.setItem("nav-theme", next); } catch {}
+  });
+}
+startOpening(() => showGate(), openingClip);

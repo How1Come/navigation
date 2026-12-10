@@ -41,3 +41,17 @@
   .create-recovery { grid-column: 1 / -1; }
   .create-recovery:empty { display: none; }
 }
+
+.icon-picker { min-width: 0; padding: .65rem .8rem; border: 1px solid var(--border); border-radius: var(--radius-sm); }
+.icon-picker summary { cursor: pointer; }
+.icon-picker summary i { margin-inline: .65rem .25rem; color: var(--accent); }
+.icon-picker summary span, .icon-count { color: var(--text-muted); font-size: .85rem; }
+.icon-picker label { display: block; margin-top: .65rem; font-size: .85rem; }
+.icon-picker select { display: block; width: 100%; padding: .45rem; background: var(--bg); color: var(--text); border: 1px solid var(--border); border-radius: var(--radius-sm); }
+.icon-grid { display: grid; grid-template-columns: repeat(auto-fill,minmax(2.7rem,1fr)); gap: .3rem; margin-block: .75rem; }
+.icon-grid button { min-height: 2.75rem; color: var(--text); background: var(--bg); border: 1px solid var(--border); border-radius: .45rem; font-size: 1.15rem; }
+.icon-grid button:hover, .icon-grid button[aria-pressed="true"] { background: var(--accent-subtle); color: var(--accent); border-color: var(--accent); }
+.icon-pages { display: flex; align-items: center; justify-content: space-between; gap: .3rem; flex-wrap: wrap; }
+.icon-pages button { padding: .35rem .6rem; }
+.icon-pages button:disabled { opacity: .45; cursor: default; }
+.icon-library { display: inline-block; margin-top: .65rem; font-size: .8rem; color: var(--accent); text-decoration: underline; }
