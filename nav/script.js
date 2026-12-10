@@ -1,4 +1,4 @@
-import { createCatalog } from "./catalog.js?v=20261210-2";
+import { createCatalog } from "./catalog.js?v=20261210-4";
 import { startOpening } from "./opening.js?v=20261210-3";
 
 const apiBase = new URL("./api", import.meta.url).href;
@@ -198,7 +198,7 @@ byId("loginForm").addEventListener("submit", async (event) => {
   const attempt = ++loginAttempt;
   try {
     const token = await authenticate("/auth", { username: byId("username").value.trim(), password: byId("password").value });
-    const [data, { createEditor }] = await Promise.all([readCatalog(token), import("./editor.js?v=20261210-2")]);
+    const [data, { createEditor }] = await Promise.all([readCatalog(token), import("./editor.js?v=20261210-4")]);
     if (!login.open || loginAttempt !== attempt) return;
     editor ??= createEditor({
       catalog,

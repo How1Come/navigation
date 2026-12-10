@@ -272,6 +272,7 @@ dialog .close-btn { position: static; flex-shrink: 0; }
   background: var(--accent-subtle); font: 2.5rem var(--display);
 }
 .box-image img { display: block; width: 100%; height: 100%; object-fit: cover; transition: transform .35s ease; }
+.box-image.special-cover img { object-fit: contain; }
 .box-image.wide-cover img { object-fit: contain; padding: .5rem; }
 .card-category {
   position: absolute; inset: auto auto .7rem .8rem; max-width: 88%; overflow: hidden; text-overflow: ellipsis;
@@ -289,7 +290,7 @@ dialog .close-btn { position: static; flex-shrink: 0; }
 .card-arrow { color: var(--accent); font: 1.05rem/1 sans-serif; }
 @media (hover: hover) {
   .box:hover { transform: translateY(-3px); border-color: #927d9f; box-shadow: var(--shadow-lg); }
-  .box:hover .box-image img { transform: scale(1.035); }
+  .box:hover .box-image:not(.special-cover) img { transform: scale(1.035); }
 }
 
 .modal-card__head {

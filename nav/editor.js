@@ -1,5 +1,5 @@
 import { setupIconPicker } from "./icon-picker.js?v=20261210-1";
-import {coverUrl, MAX_BODY_BYTES, siteUrl} from "./catalog.js?v=20261210-2";
+import {coverUrl, MAX_BODY_BYTES, siteUrl} from "./catalog.js?v=20261210-4";
 
 const byId = (id) => document.getElementById(id);
 const imageType = /^image\/(?:png|jpeg|jpg|webp|gif|avif|bmp|x-icon)$/i;
