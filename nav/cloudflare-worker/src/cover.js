@@ -59,7 +59,7 @@ export async function findCovers(value) {
       await response.body?.cancel();
       break;
     }
-    const candidates = [[], [], []];
+    const candidates = [[], [], [], []];
     let base;
     const rewriter = new HTMLRewriter()
       .on("head base[href]", {element(el) { base ??= attributeUrl(el.getAttribute("href"), page); }})
@@ -68,6 +68,13 @@ export async function findCovers(value) {
         const group = /^og:image(?::(?:url|secure_url))?$/.test(key) ? 0 :
           /^twitter:image(?::src)?$/.test(key) ? 1 : el.getAttribute("itemprop") === "image" ? 2 : -1;
         if (group >= 0 && candidates[group].length < 8) candidates[group].push(el.getAttribute("content"));
+      }})
+      .on("img[src]", {element(el) {
+        if (candidates[3].length >= 8) return;
+        const src = el.getAttribute("src");
+        const identity = [el.getAttribute("id"), el.getAttribute("class"), el.getAttribute("alt"),
+          src.split(/[?#]/)[0].split("/").pop()].filter(Boolean).join(" ");
+        if (/(?:^|[\s_.-])(?:logo|masthead)(?:$|[\s_.-])/i.test(identity)) candidates[3].push(src);
       }})
       .on("link[rel]", {element(el) {
         if (el.getAttribute("rel").toLowerCase().split(/\s+/).includes("image_src") && candidates[2].length < 8) {

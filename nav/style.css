@@ -1,6 +1,9 @@
 /* Shared surfaces and typography */
 :root {
   color-scheme: dark;
+  --entry-poster: url("bg_video/raiden.webp");
+  --gate: #17131e;
+  --banner: #292230;
   --bg: #14121b;
   --bg-card: #201d29;
   --raised: #2b2635;
@@ -53,7 +56,7 @@ body {
   align-items: center;
   justify-content: space-between;
   padding: .9rem max(4vw, calc((100vw - 92rem) / 2));
-  background: rgb(27 24 35 / .96);
+  background: color-mix(in srgb, var(--bg-card) 96%, transparent);
   border-bottom: 1px solid var(--border);
   position: sticky;
   top: 0;
@@ -86,7 +89,7 @@ button { cursor: pointer; }
   min-height: 100svh;
   background: #121223 var(--entry-poster, none) center / cover no-repeat;
 }
-.opening { position: fixed; inset: 0; z-index: 2; color: white; background: inherit; }
+.opening { position: fixed; inset: 0; z-index: 2; color: white; background: #121223 var(--intro-poster) center / cover no-repeat; }
 .opening video { width: 100%; height: 100%; display: block; object-fit: cover; }
 @media (prefers-reduced-motion: no-preference) {
   .opening::before, .opening::after {
@@ -123,7 +126,7 @@ button { cursor: pointer; }
   display: grid;
   align-items: center;
   padding: clamp(2rem, 8vw, 9rem);
-  background-color: #17131e;
+  background-color: var(--gate);
   background-repeat: no-repeat;
 }
 @media (min-width: 769px) {
@@ -132,7 +135,7 @@ button { cursor: pointer; }
   }
   .password-gate::before {
     content: ""; position: absolute; inset: 0 0 0 30%; z-index: -1;
-    background: linear-gradient(90deg, #17131e, rgb(23 19 30 / .35) 24%, transparent 54%),
+    background: linear-gradient(90deg, var(--gate), color-mix(in srgb, var(--gate) 35%, transparent) 24%, transparent 54%),
       linear-gradient(0deg, rgb(21 16 28 / .65), transparent 42%), var(--entry-poster) center top / cover;
   }
 }
@@ -171,7 +174,7 @@ button { cursor: pointer; }
 .entry-card h1 span { display: block; color: var(--accent); }
 .entry-card label { display: block; margin-bottom: .55rem; color: #dfd8e8; font-size: .9rem; }
 .gate-input {
-  width: 100%; padding: .85rem 1rem; color: white; background: #231f2b;
+  width: 100%; padding: .85rem 1rem; color: white; background: var(--bg-card);
   border: 1px solid #776b83; border-radius: var(--radius-sm);
 }
 .entry-card .btn { margin-top: .85rem; justify-content: space-between; min-height: 3.1rem; }
@@ -215,12 +218,12 @@ button { cursor: pointer; }
 .directory-toolbar {
   position: relative; isolation: isolate; overflow: hidden; display: grid; align-content: center; gap: 1rem;
   min-height: 12rem; margin-bottom: 1.5rem; padding: clamp(1.4rem, 2.6vw, 2.8rem);
-  border: 1px solid #55465e; border-radius: var(--radius); background: #292230;
+  border: 1px solid #55465e; border-radius: var(--radius); background: var(--banner);
 }
 .directory-toolbar::before {
   content: ""; position: absolute; inset: 0; z-index: -1;
-  background: linear-gradient(90deg, #292230 18%, rgb(41 34 48 / .91) 39%, rgb(41 34 48 / .12) 80%),
-    url("bg_video/raiden.webp") right 22% / 66% auto no-repeat;
+  background: linear-gradient(90deg, var(--banner) 18%, color-mix(in srgb, var(--banner) 91%, transparent) 39%, transparent 90%),
+    var(--entry-poster) right 22% / 66% auto no-repeat;
 }
 .directory-toolbar > div { display: flex; align-items: baseline; flex-wrap: wrap; gap: .85rem; }
 .directory-toolbar h2 { font: 600 clamp(1.75rem, 3vw, 2.8rem)/1.3 var(--display); }
@@ -228,7 +231,7 @@ button { cursor: pointer; }
 #resultCount { font-size: .85rem; color: #e2d5e6; }
 .search-field {
   display: flex; align-items: center; gap: .55rem; width: min(100%, 19rem); padding: .5rem .8rem;
-  background: #201c28; border: 1px solid #766880; border-radius: var(--radius-sm);
+  background: var(--bg-card); border: 1px solid #766880; border-radius: var(--radius-sm);
 }
 .search-field::before {
   content: ""; width: 1.1rem; height: 1.1rem; flex: none;
@@ -270,6 +273,7 @@ dialog .close-btn { position: static; flex-shrink: 0; }
   background: var(--accent-subtle); font: 2.5rem var(--display);
 }
 .box-image img { display: block; width: 100%; height: 100%; object-fit: cover; transition: transform .35s ease; }
+.box-image.wide-cover img { object-fit: contain; padding: .5rem; }
 .card-category {
   position: absolute; inset: auto auto .7rem .8rem; max-width: 88%; overflow: hidden; text-overflow: ellipsis;
   white-space: nowrap; padding: .14rem .58rem; border-radius: 2rem;
@@ -658,7 +662,7 @@ dialog .close-btn { position: static; flex-shrink: 0; }
   .directory-toolbar::before { background-size: cover, auto 125%; background-position: center, 110% 15%; }
   .password-gate {
     align-items: end; padding: 2rem max(1.5rem, 7vw) max(2.1rem, env(safe-area-inset-bottom));
-    background-image: linear-gradient(0deg, #17131e 6%, rgb(23 19 30 / .97) 28%, rgb(23 19 30 / .72) 48%, transparent 78%), var(--entry-poster);
+    background-image: linear-gradient(0deg, var(--gate) 6%, color-mix(in srgb, var(--gate) 97%, transparent) 28%, color-mix(in srgb, var(--gate) 72%, transparent) 48%, transparent 78%), var(--entry-poster);
     background-size: cover, auto 75%; background-position: center, center top;
   }
   .entry-card { width: min(100%, 26rem); margin-inline: auto; }
@@ -678,4 +682,31 @@ dialog .close-btn { position: static; flex-shrink: 0; }
 }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; }
+}
+
+:root[data-theme="hutao"] {
+  --bg: #1d1515; --bg-card: #2c2020; --raised: #392928;
+  --text: #fff2e5; --text-muted: #d2b9ac; --border: #55403a;
+  --accent: #ffbd9c; --accent-hover: #ffdac2; --accent-ink: #43201c; --accent-subtle: #4a2c2a;
+  --gate: #211719; --banner: #392625; --entry-poster: url("bg_video/hutao.webp");
+}
+[data-theme="hutao"] .directory-toolbar { border-color: #715047; }
+[data-theme="hutao"] .directory-toolbar::before { background-position: center, right 39%; }
+[data-theme="hutao"] .compass::after {
+  width: 50%; height: 50%; clip-path: none; transform: none;
+  background: radial-gradient(circle at 50% 24%, currentColor 0 19%, transparent 21%),
+    radial-gradient(circle at 77% 43%, currentColor 0 19%, transparent 21%),
+    radial-gradient(circle at 66% 74%, currentColor 0 19%, transparent 21%),
+    radial-gradient(circle at 34% 74%, currentColor 0 19%, transparent 21%),
+    radial-gradient(circle at 23% 43%, currentColor 0 19%, transparent 21%);
+}
+.theme-switch { color: var(--text); background: var(--bg-card); border: 1px solid var(--border); border-radius: 2rem; padding: .5rem .9rem; font-size: .87rem; }
+.theme-switch:hover { background: var(--raised); }
+.gate-switch { position: absolute; top: max(1rem, env(safe-area-inset-top)); right: max(1rem, 4vw); z-index: 1; }
+.password-gate { position: relative; }
+.header-nav ul { gap: .5rem; }
+@media (max-width: 768px) {
+  .header-nav.open li + li { margin-top: .4rem; }
+  .header-nav.open button { width: 100%; }
+  [data-theme="hutao"] .password-gate { background-position: center, 37% top; }
 }

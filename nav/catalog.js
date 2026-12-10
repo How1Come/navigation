@@ -67,6 +67,9 @@ function card(site, category, special) {
         initial.hidden = false;
       }
     });
+    img.addEventListener("load", () => {
+      cover.classList.toggle("wide-cover", img.naturalWidth >= img.naturalHeight * 2.8);
+    });
     img.src = src;
     initial.hidden = true;
     cover.append(img);
@@ -164,16 +167,18 @@ export function createCatalog({onCategorySelected} = {}) {
       existing.removeAttribute("src");
       existing.load();
       existing.remove();
-    } else if (play && !existing) {
-      const video = document.createElement("video");
+    } else if (play) {
+      const src = "bg_video/" + (document.documentElement.dataset.theme === "hutao" ? "hutao" : "raiden") + ".mp4";
+      if (existing?.getAttribute("src") === src) return;
+      const video = existing || document.createElement("video");
       video.id = "bgVideo";
       video.muted = true;
       video.loop = true;
       video.autoplay = true;
       video.playsInline = true;
       video.setAttribute("aria-hidden", "true");
-      video.src = Math.random() < 0.5 ? "bg_video/raiden.mp4" : "bg_video/hutao.mp4";
-      document.body.prepend(video);
+      video.src = src;
+      if (!existing) document.body.prepend(video);
       video.play().catch(() => {});
     }
   }
@@ -227,6 +232,7 @@ export function createCatalog({onCategorySelected} = {}) {
   }
 
   return {
+    updateControls,
     get data() { return data; },
     get isAdmin() { return admin; },
     setAdmin,

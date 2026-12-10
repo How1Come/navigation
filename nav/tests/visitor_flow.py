@@ -155,6 +155,42 @@ class VisitorFlow(unittest.TestCase):
         page.locator("#password").press("Enter")
         expect(page.locator("#adminModal")).to_be_visible()
 
+    def test_theme_follows_opening_until_user_selects_a_theme(self):
+        self.page.add_init_script("Math.random = () => 0.1")
+        self.page.goto(self.url)
+        root = self.page.locator("html")
+        expect(root).to_have_attribute("data-theme", "hutao")
+        self.page.locator(".gate-switch").click()
+        expect(root).to_have_attribute("data-theme", "raiden")
+        self.unlock()  # navigation opens a fresh document
+        expect(root).to_have_attribute("data-theme", "raiden")
+        self.page.locator("#sidebarIcon").click()
+        self.page.locator("#directory [data-theme-switch]").click()
+        expect(root).to_have_attribute("data-theme", "hutao")
+        banner = self.page.locator(".directory-toolbar").evaluate(
+            "e => getComputedStyle(e, '::before').backgroundImage")
+        self.assertIn("hutao.webp", banner)
+
+    def test_visual_icon_picker_saves_and_resets(self):
+        self.open_editor(self.page)
+        self.page.locator("#addCategoryBtn").click()
+        self.page.locator("#newCategoryName").fill("Community")
+        self.page.locator(".icon-picker summary").click()
+        self.page.locator(".icon-next").click()
+        expect(self.page.locator(".icon-count")).to_contain_text("2 /")
+        self.page.locator(".icon-style").select_option("fab")
+        self.page.locator(".icon-query").fill("github")
+        choice = self.page.locator('[data-value="fab fa-github"]')
+        expect(choice).to_be_visible()
+        choice.click()
+        expect(self.page.locator(".icon-picker summary i")).to_have_class("fab fa-github")
+        self.page.locator("#confirmCategoryBtn").click()
+        expect(self.page.locator("#categoryForm")).to_be_hidden()
+        self.assertEqual(self.writes[-1]["categories"][-1]["icon"], "fab fa-github")
+        self.page.locator("#addCategoryBtn").click()
+        expect(self.page.locator(".icon-picker summary i")).to_have_class("fas fa-folder")
+        expect(self.page.locator("#newCategoryIcon")).to_have_value("fas fa-folder")
+
     def test_add_uses_loadable_cover_from_linked_page(self):
         self.open_editor(self.page)
         cover = "https://images.example.org/page-cover.svg"

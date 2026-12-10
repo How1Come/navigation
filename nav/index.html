@@ -9,8 +9,8 @@
       crossorigin="anonymous"
     ></script>
     <title>平平无奇的导航页</title>
-    <link rel="stylesheet" href="style.css?v=20261209-2" />
-    <link rel="stylesheet" href="editor.css?v=20261209-2" />
+    <link rel="stylesheet" href="style.css?v=20261210-1" />
+    <link rel="stylesheet" href="editor.css?v=20261210-1" />
   </head>
   <body>
     <div id="entryScreen" class="entry-screen">
@@ -22,6 +22,7 @@
         </div>
       </section>
       <main id="passwordGate" class="password-gate" hidden>
+        <button type="button" class="theme-switch gate-switch" data-theme-switch>切换主题</button>
         <form id="passwordForm" class="entry-card">
           <div class="entry-compass compass" aria-hidden="true"></div>
           <h1>平平无奇的<span>导航页</span></h1>
@@ -43,7 +44,7 @@
         </div>
         <button type="button" id="sidebarIcon" class="menu-toggle" aria-controls="navList" aria-expanded="false">菜单</button>
         <nav class="header-nav" aria-label="导航菜单">
-          <ul id="navList"><li><button type="button" id="loginToggle">管理员登录</button></li></ul>
+          <ul id="navList"><li><button type="button" class="theme-switch" data-theme-switch>切换主题</button></li><li><button type="button" id="loginToggle">管理员登录</button></li></ul>
         </nav>
       </header>
       <button type="button" id="foldHeaderBtn" class="fold-btn fold-header-btn" aria-expanded="true" aria-label="收起页头">⌃</button>
@@ -304,6 +305,6 @@
       </div>
     </dialog>
 
-    <script type="module" src="script.js?v=20261209-2"></script>
+    <script type="module" src="script.js?v=20261210-1"></script>
   </body>
 </html>
