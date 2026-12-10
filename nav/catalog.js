@@ -160,8 +160,9 @@ export function createCatalog({onCategorySelected} = {}) {
     visuals.checked = special;
     visuals.disabled = !admin;
     const existing = byId("bgVideo");
-    const play = admin && special && !motion.matches && !navigator.connection?.saveData;
-    document.body.classList.toggle("special-visuals", Boolean(play));
+    const glass = admin && (showRestricted || special);
+    document.body.classList.toggle("special-visuals", glass);
+    const play = glass && !motion.matches && !navigator.connection?.saveData;
     if (!play && existing) {
       existing.pause();
       existing.removeAttribute("src");
@@ -177,6 +178,7 @@ export function createCatalog({onCategorySelected} = {}) {
       video.autoplay = true;
       video.playsInline = true;
       video.setAttribute("aria-hidden", "true");
+      video.poster = src.replace(".mp4", ".webp");
       video.src = src;
       if (!existing) document.body.prepend(video);
       video.play().catch(() => {});
