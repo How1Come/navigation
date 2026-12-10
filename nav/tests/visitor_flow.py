@@ -171,6 +171,44 @@ class VisitorFlow(unittest.TestCase):
         page.locator("#password").press("Enter")
         expect(page.locator("#adminModal")).to_be_visible()
 
+    def test_special_images_fit_the_existing_cover_frame(self):
+        self.catalog["sites"] = []
+        sizes = {"portrait": (120, 400), "panorama": (500, 90)}
+
+        def serve_cover(route):
+            width, height = sizes[Path(route.request.url).stem]
+            route.fulfill(content_type="image/svg+xml", body=
+                f'<svg xmlns="http://www.w3.org/2000/svg" width="{width}" height="{height}"></svg>')
+
+        for shape in sizes:
+            url = self.url + shape + ".svg"
+            self.page.route(url, serve_cover)
+            self.catalog["sites"].append(dict(SITES[0], id=shape, specialImageUrl=url))
+        self.catalog["sites"].append(dict(SITES[0], id="broken", specialImageUrl="missing.png"))
+        self.open_editor(self.page)
+        self.page.locator(".admin-controls__toggle").click()
+        self.page.locator("#adminModal .close-btn").click()
+        for width in (390, 1440):
+            self.page.set_viewport_size({"width": width, "height": 900})
+            frames = []
+            for card_id in ("portrait", "panorama", "broken"):
+                frame = self.page.locator(f'[data-id="{card_id}"] .box-image')
+                img = frame.locator("img")
+                img.scroll_into_view_if_needed()
+                if card_id == "broken":
+                    expect(img).to_have_attribute("src", self.url + SITES[0]["imageUrl"])
+                    self.assertFalse(frame.evaluate("e => e.classList.contains('special-cover')"))
+                else:
+                    expect(img).to_have_attribute("src", self.url + card_id + ".svg")
+                    img.evaluate("i => i.decode()")
+                    img.hover()
+                    expect(img).to_have_css("object-fit", "contain")
+                    expect(img).to_have_css("transform", "none")
+                    expect(img).to_have_css("padding", "0px")
+                box = frame.bounding_box()
+                frames.append((round(box["width"]), round(box["height"])))
+            self.assertEqual(len(set(frames)), 1, frames)
+
     def test_hidden_content_glass_and_video_lifecycle(self):
         self.page.route("**/bg_video/*.mp4", lambda route: route.fulfill(status=204))
         self.open_editor(self.page)

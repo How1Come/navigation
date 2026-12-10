@@ -52,14 +52,17 @@ function card(site, category, special) {
   initial.setAttribute("aria-hidden", "true");
   cover.append(initial);
   const normalSrc = coverUrl(site.imageUrl);
-  const src = (special && coverUrl(site.specialImageUrl)) || normalSrc;
+  const specialSrc = special && coverUrl(site.specialImageUrl);
+  const src = specialSrc || normalSrc;
   if (src) {
+    cover.classList.toggle("special-cover", Boolean(specialSrc));
     const img = document.createElement("img");
     img.alt = "";
     img.loading = "lazy";
     img.decoding = "async";
     img.referrerPolicy = "no-referrer";
     img.addEventListener("error", () => {
+      cover.classList.remove("special-cover");
       if (normalSrc && img.getAttribute("src") !== normalSrc) {
         img.src = normalSrc;
       } else {
@@ -68,7 +71,7 @@ function card(site, category, special) {
       }
     });
     img.addEventListener("load", () => {
-      cover.classList.toggle("wide-cover", img.naturalWidth >= img.naturalHeight * 2.8);
+      cover.classList.toggle("wide-cover", !cover.classList.contains("special-cover") && img.naturalWidth >= img.naturalHeight * 2.8);
     });
     img.src = src;
     initial.hidden = true;
